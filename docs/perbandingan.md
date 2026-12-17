@@ -2,27 +2,39 @@
 
 Dokumen ini membandingkan implementasi aplikasi PHP + MySQL pada repo pertama (`tiket-prd-only`, dibangun hanya dari PRD umum) dan repo kedua (`tiket-prd-ux-skill`, dibangun dari PRD identik ditambah 5 dokumen UX: `UX-SPEC.md`, `INTERACTION-SPEC.md`, `DESIGN-SYSTEM.md`, `ACCEPTANCE-CRITERIA.md`, dan `AGENTS.md`).
 
-> **Prinsip Kejujuran Data**: Hanya perbedaan arsitektur dan kode yang benar-benar teramati di berkas kedua repositori yang dilaporkan sebagai fakta. Pengukuran runtime (pass rate live, skor Lighthouse, ketukan aktual di browser, validasi HTML W3C, screenshot Playwright, dan hasil uji pengguna) ditandai `TODO` hingga kedua aplikasi di-deploy dan diuji langsung.
+- **URL Live `tiket-prd-only`**: https://tiket-prd-only-production.up.railway.app
+- **URL Live `tiket-prd-ux-skill`**: https://tiket-prd-ux-skill-production.up.railway.app
+- **Tanggal Pengukuran Teknis**: 17 Desember 2026 (Playwright + Edge Chromium v159 mobile `360x700`, Lighthouse Mobile, dan W3C Nu HTML Validator).
+
+> **Prinsip Kejujuran Data**: Seluruh metrik teknis di bawah adalah hasil eksekusi aktual pada kedua URL deploy publik di Railway. Bagian pengujian pengguna nyata pada manusia (`ux-testing/`) tetap bertanda `TODO` karena belum ada sesi pengumpulan data responden.
 
 ---
 
-## 1. Perbandingan Kuantitatif & Metrik Pengujian (`TODO` Pengukuran Runtime)
+## 1. Perbandingan Kuantitatif & Metrik Pengujian Live (17 Desember 2026)
 
 | Indikator | `tiket-prd-only` | `tiket-prd-ux-skill` | Sumber / Keterangan |
 | --- | --- | --- | --- |
-| **Pass Rate `ACCEPTANCE-CRITERIA`** (`AC-01`–`AC-18`) | `TODO` (`_ / 18`) | `TODO` (`_ / 18`) | Jalankan daftar [ACCEPTANCE-CRITERIA.md](../ACCEPTANCE-CRITERIA.md) pada kedua URL deploy |
-| **Lighthouse Mobile — Performance** | `TODO` | `TODO` | Jalankan Lighthouse mobile setelah deploy |
-| **Lighthouse Mobile — Accessibility** | `TODO` | `TODO` | Jalankan Lighthouse mobile setelah deploy |
-| **Lighthouse Mobile — Best Practices** | `TODO` | `TODO` | Jalankan Lighthouse mobile setelah deploy |
-| **Ketukan & Layar — Tugas 1** (Cari SUB→DPS hingga konfirmasi tanpa add-on) | `TODO` | `TODO` | Hitung saat uji klik alur pada kedua URL |
-| **Ketukan & Layar — Tugas 2** (Pesan dengan Asuransi Keterlambatan + cek rincian) | `TODO` | `TODO` | Hitung saat uji klik alur pada kedua URL |
-| **Ketukan & Layar — Tugas 3** (Tangani tanggal kosong `+13` & gagal bayar) | `TODO` | `TODO` | Hitung saat uji klik alur pada kedua URL |
-| **Pilihan bawaan layanan tambahan** | Tidak ada (`null`) | Tidak ada (`null`) | Teramati di kedua `addons.php` |
-| **Kesalahan validasi HTML (W3C/Nu)** | `TODO` | `TODO` | Periksa output HTML setelah server PHP aktif |
+| **Pass Rate `ACCEPTANCE-CRITERIA`** (`AC-01`–`AC-18`) | **13 / 18 PASS penuh (72,2%)**, 3 PARTIAL (`AC-10`, `AC-11`, `AC-15`), 2 FAIL (`AC-01`, `AC-09`) | **18 / 18 PASS (100%)** | Diuji langsung via Playwright (`360x700`); detail `tiket-prd-ux-skill` di [hasil-acceptance.md](hasil-acceptance.md) |
+| **Console / Page Error (JS)** | **0 error** | **0 error** | Teramati selama seluruh sesi uji otomatis |
+| **Lighthouse Mobile — Performance** | **100** | **100** | Lighthouse CLI (`formFactor=mobile`, viewport `360x700`) |
+| **Lighthouse Mobile — Accessibility** | **94** | **100** | Lighthouse CLI mobile |
+| **Lighthouse Mobile — Best Practices** | **100** | **100** | Lighthouse CLI mobile |
+| **Ketukan & Layar — Tugas 1** (SUB→DPS hingga konfirmasi tanpa add-on) | **11 ketukan / 8 layar** | **11 ketukan / 8 layar** | Alur berhasil lengkap di kedua situs |
+| **Ketukan & Layar — Tugas 2** (Dengan Asuransi + lihat rincian biaya) | **14 ketukan / 9 layar** | **14 ketukan / 8 layar** | `prd-ux` membuka rincian lewat bottom sheet di `P6`, sedangkan `prd-only` berpindah halaman |
+| **Ketukan & Layar — Tugas 3** (Tanggal kosong `+13` & simulasi gagal bayar) | **17 ketukan / 9 layar** | **17 ketukan / 9 layar** | Alur pemulihan berhasil di kedua situs |
+| **Pilihan bawaan layanan tambahan** | Tidak ada (`null`) | Tidak ada (`null`) | Kedua situs tidak memilih otomatis layanan berbayar |
+| **Kesalahan validasi HTML (W3C Nu)** | Beranda `0` (1 warning), Pencarian **3 error** (`div` di dalam `label`), Hasil `0` (4 warning) | Beranda `0` (0 warning), Pencarian **0 error** (0 warning), Hasil `0` (0 warning) | Diuji via `https://validator.w3.org/nu/?out=json` pada HTML hasil render server Railway |
+
+Catatan rincian 5 kriteria yang tidak `PASS` penuh saat daftar [ACCEPTANCE-CRITERIA.md](../ACCEPTANCE-CRITERIA.md) dijalankan pada `tiket-prd-only`:
+- `AC-01` (**FAIL**): `tiket-prd-only` tidak memiliki tombol cabang `Hotel`/`Kereta`/`Mobil` beserta toast `"Di luar alur prototype ini."`.
+- `AC-09` (**FAIL**): Tombol bawah `P6` berlabel `"Lanjut ke Pembayaran"` alih-alih label dinamis `"Pilih untuk 2 layanan"`.
+- `AC-10` (**PARTIAL**): Validasi penolakan `P6` berjalan di server PHP setelah reload (`.alert-error`), tanpa toast real-time, sorotan kartu, maupun `scrollIntoView`.
+- `AC-11` (**PARTIAL**): Total real-time (`Rp2.333.208`) terbarui, tetapi tanpa bingkai kartu `3px` dan chip hitam `"+Rp250.000 Asuransi"` di bilah bawah.
+- `AC-15` (**PARTIAL**): Halaman `Bantuan` tersedia sebagai halaman terpisah tanpa bottom sheet maupun tombol `"Hubungi bantuan (chat)"`.
 
 ---
 
-## 2. Perbandingan Kualitatif & Struktural (Berdasarkan Kode Kedua Repo)
+## 2. Perbandingan Kualitatif & Struktural
 
 | Aspek | `tiket-prd-only` (Hanya PRD) | `tiket-prd-ux-skill` (PRD + 5 Dokumen UX) | Kaitannya ke `UX-01`–`UX-09` & `M1`–`M5` |
 | --- | --- | --- | --- |
@@ -32,15 +44,31 @@ Dokumen ini membandingkan implementasi aplikasi PHP + MySQL pada repo pertama (`
 | **Pencegahan Lanjut Prematur (`P6`)** | Tombol `"Lanjut ke Pembayaran"` selalu bertipe primer dan mengandalkan reload halaman PHP saat ditolak. | Tombol tampil abu-abu putus-putus (`"Pilih untuk 2 layanan"` / `"Pilih untuk 1 layanan"`), klik awal langsung memicu toast `"Pilih Ya atau Tidak untuk <nama layanan>"`, sorotan kartu, dan `scrollIntoView` + fokus ke radio terkait (serta tetap divalidasi di server). | `UX-02`, `M1`, `M4` |
 | **Detail Layanan, Rincian Biaya, & Bantuan (`P7`, `P8`, `P13`)** | Berupa navigasi halaman terpisah (`/addon-detail`, `/cost-breakdown`, `/help`), sehingga meninggalkan konteks halaman `P6`/`P9`. | Berupa **bottom sheet** di dalam bingkai ponsel sehingga pilihan yang belum disimpan di halaman `P6` tidak hilang, sambil tetap menyediakan rute PHP sebagai *fallback*. | `UX-03`, `UX-04`, `UX-08`, `M2`, `M3`, `M5` |
 | **Penanganan Gagal Pembayaran (`P9`)** | Menampilkan kotak alert error di bagian atas halaman. | Menampilkan bottom sheet terkunci `"Pembayaran Gagal"` dengan pesan `"Pilihan layanan Anda tetap tersimpan."`, tombol `"Coba lagi"` yang mematikan toggle simulasi gagal, dan `"Pesan ulang"` ke `P3`. | `UX-04`, `D8` |
-| **Kontras & Label Aksesibilitas** | Kontras cukup baik secara umum, namun label error tidak selalu terikat `aria-invalid` dan tombol radio belum memakai `min-height: 44px` seragam. | Rasio kontras grayscale `#000`/`#FFF` (`21:1`), `role="radiogroup"`, `role="dialog"` + `aria-modal="true"`, `aria-live="polite"` pada toast, `aria-invalid` pada input `P5`, dan `:focus-visible` tebal. | `DESIGN-SYSTEM.md` (WCAG AA) |
+| **Kontras & Validitas Markup** | Lighthouse Accessibility `94` dan 3 error HTML pada `search` (`div` di dalam `label`). | Lighthouse Accessibility `100`, rasio kontras grayscale `21:1`, `0` error validasi HTML, `role="radiogroup"`, `role="dialog"`, `aria-live="polite"`, dan `aria-invalid`. | `DESIGN-SYSTEM.md` (WCAG AA) |
 
 ---
 
-## 3. Screenshot Berdampingan (Playwright)
+## 3. Screenshot Berdampingan (Playwright, `360x700`)
 
-Simpan hasil tangkapan layar berdampingan (`tiket-prd-only` vs `tiket-prd-ux-skill`) untuk tiap layar (`P1`–`P10`, `P7`, `P8`, `P13`, `Pesanan Saya`, `Profil`) di folder [docs/screenshots/](screenshots/).
+Seluruh tangkapan layar diambil langsung pada kedua website Railway (`docs/screenshots/`).
 
-- `TODO`: Jalankan skrip Playwright setelah kedua aplikasi berjalan (lokal via Docker atau hosting publik) untuk menghasilkan pasangan screenshot tiap layar.
+| Layar | `tiket-prd-only` | `tiket-prd-ux-skill` |
+| --- | --- | --- |
+| **P1 Beranda** | ![only-p1](screenshots/only-p1-beranda.png) | ![ux-p1](screenshots/ux-p1-beranda.png) |
+| **P2 Pencarian** | ![only-p2](screenshots/only-p2-pencarian.png) | ![ux-p2](screenshots/ux-p2-pencarian.png) |
+| **P3 Tanggal Kosong (+13)** | ![only-p3-kosong](screenshots/only-p3-kosong.png) | ![ux-p3-kosong](screenshots/ux-p3-kosong.png) |
+| **P3 Hasil Pencarian (+14)** | ![only-p3-hasil](screenshots/only-p3-hasil.png) | ![ux-p3-hasil](screenshots/ux-p3-hasil.png) |
+| **P4 Detail Penerbangan** | ![only-p4](screenshots/only-p4-detail.png) | ![ux-p4](screenshots/ux-p4-detail.png) |
+| **P5 Validasi Penumpang** | ![only-p5](screenshots/only-p5-error.png) | ![ux-p5](screenshots/ux-p5-error.png) |
+| **P6 Layanan Tambahan (Awal)** | ![only-p6-awal](screenshots/only-p6-awal.png) | ![ux-p6-awal](screenshots/ux-p6-awal.png) |
+| **P6 Asuransi Dipilih** | ![only-p6-asuransi](screenshots/only-p6-asuransi.png) | ![ux-p6-asuransi](screenshots/ux-p6-asuransi.png) |
+| **P7 Detail Layanan** | ![only-p7](screenshots/only-p7-detail-page.png) | ![ux-p7](screenshots/ux-p7-detail-sheet.png) |
+| **P8 Rincian Biaya** | ![only-p8](screenshots/only-p8-rincian-page.png) | ![ux-p8](screenshots/ux-p8-rincian-sheet.png) |
+| **P13 Bantuan** | ![only-p13](screenshots/only-p13-bantuan-page.png) | ![ux-p13](screenshots/ux-p13-bantuan-sheet.png) |
+| **P9 Pembayaran** | ![only-p9](screenshots/only-p9-pembayaran.png) | ![ux-p9](screenshots/ux-p9-pembayaran.png) |
+| **P9 Simulasi Gagal** | ![only-p9-gagal](screenshots/only-p9-gagal.png) | ![ux-p9-gagal](screenshots/ux-p9-gagal-sheet.png) |
+| **P10 Konfirmasi** | ![only-p10](screenshots/only-p10-konfirmasi.png) | ![ux-p10](screenshots/ux-p10-konfirmasi.png) |
+| **Pesanan Saya & Profil** | ![only-orders](screenshots/only-pesanan-saya.png) | ![ux-orders](screenshots/ux-pesanan-saya.png) · ![ux-profil](screenshots/ux-profil.png) |
 
 ---
 
@@ -48,12 +76,12 @@ Simpan hasil tangkapan layar berdampingan (`tiket-prd-only` vs `tiket-prd-ux-ski
 
 `TODO`: Bagian ini sengaja dikosongkan karena belum ada sesi pengujian pengguna nyata. Jangan mengisi angka responden, skor kuesioner, atau kutipan sebelum pengujian dilakukan.
 
-- Folder pencatatan uji pengguna: [ux-testing/](../ux-testing/README.md)
+- Folder paket pengujian pengguna: [tiket-ux-testing / ux-testing](https://github.com/Bagusal26/tiket-ux-testing) (juga salinan pengantar di [ux-testing/](../ux-testing/README.md)).
 
 ---
 
 ## 5. Keterbatasan Perbandingan
 
-1. **Belum Ada Pengukuran Runtime**: Pada waktu penyusunan repositori ini, runtime PHP + MySQL, Docker, Lighthouse, dan Playwright tidak terpasang di lingkungan pembuatan sehingga metrik runtime belum diukur.
-2. **Ketidakhadiran Dokumen Worksheet Asli**: Kutipan bukti riset `R1`–`R3` dari Worksheet 8–12 belum tersedia di workspace sehingga ditandai `TODO`.
-3. **Sifat Data Ilustrasi**: Seluruh harga tiket, jadwal, dan transaksi merupakan data simulasi tanpa integrasi pihak ketiga.
+1. **Pengujian Pengguna Manusia Belum Berjalan**: Evaluasi sejauh ini mengukur kelayakan fungsional, aksesibilitas, validasi markup, dan jumlah ketukan terotomasi; skor SUS, SEQ, dan temuan observasi 3 pengguna (`P1`–`P3`) baru dapat disimpulkan setelah responden nyata mengisi kuesioner dan observasi.
+2. **Ketidakhadiran Berkas Worksheet 8–12 Asli**: Kutipan bukti riset `R1`–`R3` pada `UX-SPEC.md` bertanda `TODO` karena berkas sumber Worksheet 8–12 tidak berada di workspace ini.
+3. **Sifat Data Ilustrasi**: Seluruh harga tiket, jadwal, dan transaksi merupakan data simulasi tanpa integrasi maskapai/payment gateway pihak ketiga.

@@ -1,6 +1,6 @@
 # tiket-prd-ux-skill — Aplikasi Pemesanan Tiket Pesawat (PHP + MySQL)
 
-- **URL Website (Deploy Publik)**: `TODO: Isi URL deploy publik setelah aplikasi di-deploy ke hosting PHP+MySQL atau Docker.`
+- **URL Website (Deploy Publik)**: https://tiket-prd-ux-skill-production.up.railway.app (akses publik tanpa login, diuji HTTP 200 OK & 18/18 Acceptance Criteria lulus pada 17 Desember 2026)
 - **Status**: Prototipe fungsional berbasis PRD + 5 dokumen UX (`UX-SPEC.md`, `INTERACTION-SPEC.md`, `DESIGN-SYSTEM.md`, `ACCEPTANCE-CRITERIA.md`, `AGENTS.md`) untuk tugas kuliah Rekayasa Interaksi (seluruh data maskapai, tarif, dan pembayaran bersifat **ilustrasi**, bukan layanan resmi).
 
 ---
@@ -169,8 +169,13 @@ Basis data relasional MySQL/MariaDB menggunakan 7 tabel inti:
 
 Ringkasan lengkap tersedia di [docs/perbandingan.md](docs/perbandingan.md) dan hasil uji di [docs/hasil-acceptance.md](docs/hasil-acceptance.md).
 
-- **Perbedaan Arsitektur & Spesifikasi**: `tiket-prd-only` dibangun hanya dari PRD umum sehingga tata letak, alur halaman detail/bantuan/rincian biaya berupa navigasi halaman terpisah, dan belum memiliki standar bingkai ponsel `360x700` maupun umpan balik scroll/sorotan otomatis saat `Lanjut` ditekan sebelum lengkap. `tiket-prd-ux-skill` dibangun mengikuti 5 dokumen UX (`UX-SPEC.md`, `INTERACTION-SPEC.md`, `DESIGN-SYSTEM.md`, `ACCEPTANCE-CRITERIA.md`, `AGENTS.md`) dengan bingkai ponsel wireframe grayscale `360x700`, bottom sheet interaktif (`P7`, `P8`, `P13`, `Gagal`), toast `3200 ms`, sorotan & gulir ke layanan yang belum dijawab, chip status `+Rp250.000 Asuransi`, serta aturan aksesibilitas WCAG AA.
-- **Pengukuran Runtime (TODO)**: Pengujian pass rate `AC-01`–`AC-18` langsung di browser, skor Lighthouse mobile, jumlah ketukan aktual, validasi HTML W3C, screenshot berdampingan Playwright (`docs/screenshots/`), dan hasil uji pengguna (`ux-testing/`) belum dapat dijalankan pada lingkungan ini karena belum tersedianya runtime PHP/MySQL lokal, Playwright/Lighthouse, serta deploy publik aktif.
+- **Perbedaan Arsitektur & Spesifikasi**: `tiket-prd-only` (`https://tiket-prd-only-production.up.railway.app`) dibangun hanya dari PRD umum sehingga tata letak, alur halaman detail/bantuan/rincian biaya berupa navigasi halaman terpisah, dan belum memiliki standar bingkai ponsel `360x700` maupun umpan balik scroll/sorotan otomatis saat `Lanjut` ditekan sebelum lengkap. `tiket-prd-ux-skill` (`https://tiket-prd-ux-skill-production.up.railway.app`) dibangun mengikuti 5 dokumen UX (`UX-SPEC.md`, `INTERACTION-SPEC.md`, `DESIGN-SYSTEM.md`, `ACCEPTANCE-CRITERIA.md`, `AGENTS.md`) dengan bingkai ponsel wireframe grayscale `360x700`, bottom sheet interaktif (`P7`, `P8`, `P13`, `Gagal`), toast `3200 ms`, sorotan & gulir ke layanan yang belum dijawab, chip status `+Rp250.000 Asuransi`, serta aturan aksesibilitas WCAG AA.
+- **Hasil Pengukuran Runtime Live (17 Desember 2026, Edge Mobile 360x700)**:
+  - **Pass Rate `ACCEPTANCE-CRITERIA` (`AC-01`–`AC-18`)**: `tiket-prd-ux-skill` **18/18 PASS (100%)** vs `tiket-prd-only` **13/18 PASS penuh (72,2%), 3 PARTIAL (`AC-10`, `AC-11`, `AC-15`), 2 FAIL (`AC-01`, `AC-09`)**, keduanya dengan `0` console error.
+  - **Lighthouse Mobile (Perf / Acc / BP)**: `tiket-prd-ux-skill` **100 / 100 / 100** vs `tiket-prd-only` **100 / 94 / 100**.
+  - **Validasi HTML (W3C Nu)**: `tiket-prd-ux-skill` **0 error, 0 warning** (Beranda, Pencarian, Hasil) vs `tiket-prd-only` **3 error** pada Pencarian (`div` di dalam `label`) dan **0 error** pada Beranda/Hasil.
+  - **Ketukan & Layar**: Tugas 1 (`11` ketukan, `8` vs `8` layar), Tugas 2 (`14` ketukan, `8` layar via bottom sheet vs `9` layar halaman terpisah), Tugas 3 (`17` ketukan, `9` vs `9` layar). Screenshot berdampingan tersedia di [docs/screenshots/](docs/screenshots/).
+- **Pengujian Pengguna**: Belum ada data responden nyata (`TODO` pada repositori [tiket-ux-testing](https://github.com/Bagusal26/tiket-ux-testing)).
 
 ---
 
