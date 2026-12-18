@@ -74,7 +74,13 @@ Seluruh tangkapan layar diambil langsung pada kedua website Railway (`docs/scree
 
 ## 4. Hasil Pengujian Pengguna
 
-`TODO`: Bagian ini sengaja dikosongkan karena belum ada sesi pengujian pengguna nyata. Jangan mengisi angka responden, skor kuesioner, atau kutipan sebelum pengujian dilakukan.
+Hasil kuesioner *within-subject* nyata (`n = 6`, Varian A `3` + Varian B `3`, seluruhnya menggunakan ponsel) sudah dihitung di [tiket-ux-testing/03-analisis-kuesioner/analisis-kuesioner.md](https://github.com/Bagusal26/tiket-ux-testing/blob/main/ux-testing/03-analisis-kuesioner/analisis-kuesioner.md) dan [analisis-ux.md](https://github.com/Bagusal26/tiket-ux-testing/blob/main/ux-testing/04-analisis-ux/analisis-ux.md):
+
+- **Success Rate (`T1 / T2 / T3`)**: Keduanya `100,0% / 100,0% / 100,0%` (`T2`: `2/6` kesulitan pada `PRD Only` vs `1/6` kesulitan pada `PRD+UX Skill`; akurasi total `Rp2.333.208` pada `T2`: `4/6` vs `5/6`).
+- **SEQ Rata-rata (`1–7`)**: `PRD+UX Skill` lebih tinggi di ketiga tugas (**`6,67 / 6,67 / 6,50`**) dibanding `PRD Only` (**`5,67 / 6,00 / 5,33`**).
+- **Skor SUS (`0–100`, deskriptif `n = 6`)**: `PRD Only` **`50,00`** (`SD 0,00`) vs `PRD+UX Skill` **`48,75`** (`SD 3,06`), selisih `-1,25` (`SD 3,06`). Catatan jujur: `5/6` responden mengisi angka `5` seragam untuk semua item SUS positif & negatif (*straight-lining*), sehingga tidak ada klaim signifikansi statistik (`n < 10`).
+- **Preferensi Eksplisit**: `PRD Only` = `3` (`50,0%`), `Sama saja` = `2` (`33,3%`), `PRD+UX Skill` = `1` (`16,7%`).
+- **Observasi Langsung 3 Pengguna (`P1`–`P3`) & Bukti Penyebaran (`02-bukti-penyebaran/`)**: `TODO` (belum diunggah oleh pengumpul).
 
 - Folder paket pengujian pengguna: [tiket-ux-testing / ux-testing](https://github.com/Bagusal26/tiket-ux-testing) (juga salinan pengantar di [ux-testing/](../ux-testing/README.md)).
 
